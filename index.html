@@ -482,7 +482,13 @@
       "申請時間："+when+"\n\n"+
       "我了解目前只是在申請，尚未保留時段、成立委任或完成預約。請專人與我確認案件內容、服務費用及收款方式；款項人工核對後，再次確認時間並正式建立行事曆。";
     if(window.homegoMapIntake){
-      message=window.homegoMapIntake.enrich(message);
+      var booking={service:state.service,advisor:state.advisor,day:preferredDate.value,period:preferredPeriod.value};
+      if(state.mode==="slot" && chosen){
+        booking.day=dateParts(chosen.start);
+        booking.time=labelSlot(chosen.start);
+        if(dateParts(chosen.end)===booking.day)booking.end=labelSlot(chosen.end);
+      }
+      message=window.homegoMapIntake.enrich(message,booking);
       if(copyOnly)await window.homegoMapIntake.copy(message,"mapBookingFeedback");
       else window.homegoMapIntake.openLine(message,"mapBookingFeedback");
     }else window.location.href=LINE_SEND+encodeURIComponent(message);

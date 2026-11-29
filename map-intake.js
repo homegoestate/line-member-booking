@@ -5,6 +5,13 @@
     ["door", "門牌詢問"], ["adjacent", "相鄰樓層成交"],
     ["repeat", "同戶歷次成交"], ["unit", "同層不同戶成交"]
   ]);
+  const serviceCodes = new Map([
+    ["買賣過戶", "sale"], ["稅務規劃", "tax"], ["貸款規劃", "loan"],
+    ["繼承贈與", "inheritance"], ["土地整合", "land"], ["文件審閱", "document"]
+  ]);
+  const periodCodes = new Map([
+    ["上午", "am"], ["下午", "pm"], ["晚上", "evening"], ["時間彈性，請專人協調", "flex"]
+  ]);
   const token = /^[A-Z0-9]{12,36}$/;
   const doorKey = /^(?:door|cmp|raw)-[0-9a-f]{16}$/;
   const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -66,7 +73,7 @@
       history.replaceState({ ...history.state, homegoMap: { key, rid } }, "");
     }
     marker.set("rid", rid);
-    return { key, rid, text: summary(c), marker: "HG-MAP/1 " + marker.toString() };
+    return { key, rid, context: c, text: summary(c), marker: "HG-MAP/1 " + marker.toString() };
   }
 
   function refresh() {
@@ -89,8 +96,33 @@
     });
   }
 
-  function enrich(message) {
-    return current ? message + "\n\n台南房產地圖\n" + current.text + "\nHG-ID " + current.rid + "\n" + current.marker : message;
+  function staffLink(booking) {
+    const c = current.context;
+    const params = new URLSearchParams({ staffConsult: current.rid, address: c.address, kind: c.kind });
+    if (c.kind !== "door") {
+      params.set("floors", [c.a.label, c.b.label].join(","));
+      params.set("a", c.a.id);
+      params.set("b", c.b.id);
+      params.set("aDate", c.a.date);
+      params.set("bDate", c.b.date);
+    }
+    if (booking) {
+      if (serviceCodes.has(booking.service)) params.set("service", serviceCodes.get(booking.service));
+      if (["yi-cheng", "ming-zong", "team"].includes(booking.advisor)) params.set("advisor", booking.advisor);
+      if (matches(booking.day, /^\d{4}-\d{2}-\d{2}$/)) params.set("day", booking.day);
+      const clock = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
+      if (matches(booking.time, clock)) {
+        params.set("time", booking.time);
+        if (matches(booking.end, clock)) params.set("end", booking.end);
+      } else if (periodCodes.has(booking.period)) params.set("period", periodCodes.get(booking.period));
+    }
+    return "https://homegoestate.github.io/receipts/#" + params.toString();
+  }
+
+  function enrich(message, booking) {
+    if (!current) return message;
+    return [message, "", "台南房產地圖", current.text, "承辦開啟｜排預約、開收據",
+      staffLink(booking), "HG-ID " + current.rid, current.marker].join("\n");
   }
 
   function openLine(message, feedback) {

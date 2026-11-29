@@ -82,6 +82,14 @@ const pair={...mapDoor,kind:'adjacent',a:{id:'RPROMLQJQHJGFAD28DA',date:'2024-05
 const fragment=c=>'#'+new URLSearchParams({map:JSON.stringify(c)});
 const sent=p=>decodeURIComponent(p.window.location.href.split('/?')[1]);
 const marker=text=>new URLSearchParams(text.split('\n').at(-1).replace(/^HG-MAP\/1 /,''));
+function staffFields(text) {
+ const lines=text.split('\n');
+ assert.equal(lines.at(-4),'承辦開啟｜排預約、開收據');
+ const url=new URL(lines.at(-3));
+ assert.equal(url.origin+url.pathname,'https://homegoestate.github.io/receipts/');
+ assert.equal(url.search,'');
+ return new URLSearchParams(url.hash.slice(1));
+}
 
 test('inquiry, retry and four-step application share one source and inquiry number',async()=>{
  let calls=0;const p=page(async(url)=>{assert.ok(!url.includes(pair.doorId));calls++;return response(payload())},fragment(pair));
@@ -90,9 +98,13 @@ test('inquiry, retry and four-step application share one source and inquiry numb
  assert.equal(inquiry.split('\n')[0],'【台南房產地圖諮詢】');assert.equal(source.get('kind'),'adjacent');
  assert.equal(source.get('door'),pair.doorId);assert.equal(source.get('a'),pair.a.id);assert.equal(source.get('b'),pair.b.id);
  assert.equal(inquiry.split('\n').at(-2),'HG-ID '+rid);assert.match(rid,/^[a-f0-9-]{36}$/);
+ const context={staffConsult:rid,address:pair.address,kind:pair.kind,floors:pair.a.label+','+pair.b.label,
+  a:pair.a.id,b:pair.b.id,aDate:pair.a.date,bDate:pair.b.date};
+ assert.deepEqual(Object.fromEntries(staffFields(inquiry)),context);
  p.window.events.pageshow();await p.get('mapInquiryLabel').click();assert.equal(sent(p),inquiry);
  await p.begin();await p.choose();await p.get('next').click();const application=sent(p);
  assert.equal(calls,2);assert.equal(marker(application).toString(),source.toString());assert.equal(application.split('\n')[0],'【宏國地政｜易丞地政｜付費諮詢申請】');
+ assert.deepEqual(Object.fromEntries(staffFields(application)),{...context,service:'sale',advisor:'yi-cheng',day,time:'09:00',end:'10:00'});
  assert.match(application,/楊翊晟 地政士/);assert.match(p.get('mapBookingFeedback').textContent,/按「傳送」/);
 });
 
@@ -109,5 +121,21 @@ test('switching pairs or doors replaces all context, invalid source never surviv
  }
  p.window.location.hash='';p.window.events.hashchange();assert.equal(p.get('mapInvalid').hidden,true);
  await p.begin();p.get('preferredPeriod').value='上午';p.get('preferredPeriod').listeners.change();await p.get('next').click();await p.get('next').click();
- assert.ok(!sent(p).includes('HG-MAP/1'));
+ assert.ok(!sent(p).includes('HG-MAP/1'));assert.ok(!sent(p).includes('/receipts/'));
+});
+
+test('manual coordination keeps unknown date and time unset and includes only public selections',async()=>{
+ for(const selectedDate of ['',day]){
+  const p=page(async()=>({ok:false}),fragment(mapDoor));
+  await p.get('mapInquiryLabel').click();
+  const rid=marker(sent(p)).get('rid');
+  assert.deepEqual(Object.fromEntries(staffFields(sent(p))),{staffConsult:rid,address:mapDoor.address,kind:'door'});
+  await p.begin();
+  p.get('preferredDate').value=selectedDate;p.get('preferredPeriod').value='時間彈性，請專人協調';
+  p.get('preferredPeriod').listeners.change();await p.get('next').click();await p.get('next').click();
+  assert.deepEqual(Object.fromEntries(staffFields(sent(p))),{
+   staffConsult:rid,address:mapDoor.address,kind:'door',service:'sale',advisor:'yi-cheng',
+   ...(selectedDate?{day:selectedDate}:{}),period:'flex'
+  });
+ }
 });

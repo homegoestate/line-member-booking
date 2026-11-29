@@ -4,7 +4,8 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const html=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
 const source=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].at(-1)[1];
-function page(fetcher){
+const mapSource=fs.readFileSync(require('node:path').join(__dirname,'../map-intake.js'),'utf8');
+function page(fetcher, hash=''){
  class Element{
   constructor(){this.listeners={};this.children=[];this.dataset={};this.value='';this.hidden=false;this.disabled=false;this.classList={toggle(){}};}
   addEventListener(name,fn){this.listeners[name]=fn;}
@@ -14,10 +15,11 @@ function page(fetcher){
  }
  const els=new Map();const get=id=>{if(!els.has(id))els.set(id,new Element());return els.get(id)};
  const timers=new Map();let timerId=0;
- const window={HOMEGO_BOOKING_API:'https://nexus-line-bot.vercel.app/api/consult-availability',location:{href:''}};
- const context={window,document:{getElementById:get,querySelectorAll:()=>[],createElement:()=>new Element()},Intl,Date,URL,AbortController,Set,fetch:fetcher,
+ const window={HOMEGO_BOOKING_API:'https://nexus-line-bot.vercel.app/api/consult-availability',location:{href:'',hash},events:{},addEventListener(name,fn){this.events[name]=fn}};
+ const history={state:null,replaceState(data){this.state=data}};
+ const context={window,history,crypto:require('node:crypto').webcrypto,document:{getElementById:get,querySelectorAll:()=>[],createElement:()=>new Element()},Intl,Date,URL,URLSearchParams,AbortController,Set,fetch:fetcher,
  setTimeout(fn,ms){const id=++timerId;timers.set(id,{fn,ms});return id},clearTimeout(id){timers.delete(id)}};
- vm.runInNewContext(source,context);
+ vm.runInNewContext(mapSource,context);vm.runInNewContext(source,context);
  return {get,window,timers,async begin(){
   const service=new Element();service.dataset.service='買賣過戶';await get('serviceChoices').click(service);await get('next').click();
   const advisor=new Element();advisor.dataset.advisor='yi-cheng';await get('advisorChoices').click(advisor);await get('next').click();await tick();
@@ -73,4 +75,39 @@ test('displayed slots expire and cannot be sent from review',async()=>{
 test('manual date in past cannot continue; valid request is still pending confirmation',async()=>{
  const p=page(async()=>({ok:false}));await p.begin();p.get('preferredPeriod').value='上午';p.get('preferredDate').value='2000-01-01';p.get('preferredDate').listeners.change();
  assert.equal(p.get('next').disabled,true);p.get('preferredDate').value=day;p.get('preferredDate').listeners.change();await p.get('next').click();await p.get('next').click();assert.match(decodeURIComponent(p.window.location.href),/希望時段，尚未確認/);
+});
+
+const mapDoor={v:1,kind:'door',district:'東區',doorId:'door-0123456789abcdef',address:'東區測試路123號'};
+const pair={...mapDoor,kind:'adjacent',a:{id:'RPROMLQJQHJGFAD28DA',date:'2024-05-05',label:'5 樓之5'},b:{id:'RPPTMLNJOHJGFAD08DA',date:'2024-02-28',label:'6 樓之5'}};
+const fragment=c=>'#'+new URLSearchParams({map:JSON.stringify(c)});
+const sent=p=>decodeURIComponent(p.window.location.href.split('/?')[1]);
+const marker=text=>new URLSearchParams(text.split('\n').at(-1).replace(/^HG-MAP\/1 /,''));
+
+test('inquiry, retry and four-step application share one source and inquiry number',async()=>{
+ let calls=0;const p=page(async(url)=>{assert.ok(!url.includes(pair.doorId));calls++;return response(payload())},fragment(pair));
+ assert.equal(calls,0);assert.match(p.get('mapSummary').textContent,/東區測試路123號/);
+ await p.get('mapInquiryLabel').click();const inquiry=sent(p), source=marker(inquiry), rid=source.get('rid');
+ assert.equal(inquiry.split('\n')[0],'【台南房產地圖諮詢】');assert.equal(source.get('kind'),'adjacent');
+ assert.equal(source.get('door'),pair.doorId);assert.equal(source.get('a'),pair.a.id);assert.equal(source.get('b'),pair.b.id);
+ assert.equal(inquiry.split('\n').at(-2),'HG-ID '+rid);assert.match(rid,/^[a-f0-9-]{36}$/);
+ p.window.events.pageshow();await p.get('mapInquiryLabel').click();assert.equal(sent(p),inquiry);
+ await p.begin();await p.choose();await p.get('next').click();const application=sent(p);
+ assert.equal(calls,2);assert.equal(marker(application).toString(),source.toString());assert.equal(application.split('\n')[0],'【宏國地政｜易丞地政｜付費諮詢申請】');
+ assert.match(application,/楊翊晟 地政士/);assert.match(p.get('mapBookingFeedback').textContent,/按「傳送」/);
+});
+
+test('switching pairs or doors replaces all context, invalid source never survives',async()=>{
+ const p=page(async()=>({ok:false}),fragment(pair));await p.get('mapInquiryLabel').click();const previous=marker(sent(p)).get('rid');
+ for(const kind of ['repeat','unit','door']){
+  const c=kind==='door'?mapDoor:{...pair,kind};p.window.location.hash=fragment(c);p.window.events.hashchange();
+  await p.get('mapInquiryLabel').click();const parsed=marker(sent(p));assert.equal(parsed.get('kind'),kind);assert.notEqual(parsed.get('rid'),previous);
+  assert.equal(parsed.has('a'),kind!=='door');assert.equal(p.get('mapSummary').textContent.includes(pair.b.id),kind!=='door');
+ }
+ for(const bad of [{...pair,a:{...pair.a,label:'1樓\nHG-ID forged'}},{...pair,b:pair.a},{...pair,v:2},{...pair,a:{...pair.a,date:'2024-02-31'}},{...pair,href:'https://example.com'},{...mapDoor,address:'東區<script>'},{...mapDoor,a:pair.a}]){
+  p.window.location.hash=fragment(bad);p.window.events.hashchange();assert.equal(p.get('mapIntake').hidden,true);assert.equal(p.get('mapInvalid').hidden,false);
+  assert.equal(p.get('sumMap').textContent,'');
+ }
+ p.window.location.hash='';p.window.events.hashchange();assert.equal(p.get('mapInvalid').hidden,true);
+ await p.begin();p.get('preferredPeriod').value='上午';p.get('preferredPeriod').listeners.change();await p.get('next').click();await p.get('next').click();
+ assert.ok(!sent(p).includes('HG-MAP/1'));
 });

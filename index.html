@@ -98,6 +98,15 @@
     .status{font-size:13px;color:#667b83;margin:18px 0 0}
     .after{padding:23px 0 0;text-align:center;font-size:13px;color:#78868b}
     .after a{color:var(--navy)}
+    .map-intake{padding:28px clamp(18px,5vw,56px);background:#edf5ef;border-bottom:1px solid #cddfd4}
+    .map-intake h1{font-size:clamp(26px,4vw,36px);color:var(--navy);margin:0 0 10px}
+    .map-summary{white-space:pre-line;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+    .map-intake .map-summary{margin:8px 0 16px;color:var(--navy);font-weight:700}
+    .map-intake p,.map-feedback{margin:9px 0;font-size:15px}
+    .map-intake .primary{padding:10px 18px;min-height:48px}
+    .map-intake .plain-link{margin:0 12px}
+    .map-text{width:100%;min-height:8em;font:inherit}
+    .map-feedback:empty{display:none}
     @media (max-width:900px){
       .page{padding:0 16px 40px}
       .banner{padding:35px 30px}
@@ -146,7 +155,7 @@
     <a class="return" href="https://homegoestate.github.io/">返回官方網站 ↗</a>
   </div>
   <div class="main-shell">
-    <header class="banner">
+    <header class="banner" id="bookingBanner">
       <div>
         <div class="kicker">PERSONAL CONSULTATION</div>
         <h1>重要的不動產決定，<br><em>值得好好談清楚。</em></h1>
@@ -154,6 +163,17 @@
       </div>
       <span class="header-tag">付費專業諮詢申請</span>
     </header>
+    <section class="map-intake" id="mapIntake" hidden aria-labelledby="mapHeading">
+      <h1 id="mapHeading">您從台南房產地圖帶來的資料</h1>
+      <p class="map-summary" id="mapSummary"></p>
+      <details><summary>查看詢問編號</summary><p class="map-summary" id="mapInquiryId"></p></details>
+      <button class="primary" id="mapInquiryLabel" type="button">帶這兩筆成交到 LINE 詢問</button>
+      <button class="plain-link" id="mapCopyInquiry" type="button">複製詢問文字</button>
+      <p>開啟官方 LINE 後，請按「傳送」。若要安排付費諮詢，請繼續選擇下方的服務與顧問，申請會附上同一份資料。</p>
+      <p class="map-feedback" id="mapInquiryFeedback" role="status"></p>
+      <textarea class="map-text" id="mapInquiryFeedbackText" aria-label="可複製的詢問文字" readonly hidden></textarea>
+    </section>
+    <p class="notice" id="mapInvalid" role="status" hidden>地圖資料不完整。請回到地圖重新選擇門牌，或繼續下方的一般預約。</p>
     <div class="flow" id="bookingFlow">
       <aside class="aside">
         <span class="aside-label">BOOKING PROCESS</span>
@@ -226,11 +246,15 @@
             <div class="summary-row"><span>諮詢服務</span><strong id="sumService">—</strong></div>
             <div class="summary-row"><span>希望顧問</span><strong id="sumAdvisor">—</strong></div>
             <div class="summary-row"><span>申請時段</span><strong id="sumTime">—</strong></div>
+            <div class="summary-row" id="mapReview" hidden><span>附上地圖資料</span><strong class="map-summary" id="sumMap"></strong></div>
             <div class="summary-row"><span>預約狀態</span><strong>待專人聯繫，尚未成立</strong></div>
           </div>
           <div class="confirm-note">付款前先確認服務內容、顧問與費用
             <p>LINE 聯繫 → 專人確認 → 說明費用 → 客戶付款 → 人工核帳 → 再次確認無衝突 → 正式建立行事曆。</p>
           </div>
+          <button class="plain-link" type="button" id="mapCopyBooking" hidden>複製完整申請文字</button>
+          <p class="map-feedback" id="mapBookingFeedback" role="status"></p>
+          <textarea class="map-text" id="mapBookingFeedbackText" aria-label="可複製的預約申請文字" readonly hidden></textarea>
         </section>
         <div class="actions">
           <button type="button" class="back" id="back" hidden>← 上一步</button>
@@ -242,6 +266,7 @@
   <p class="after">宏國地政｜易丞地政　｜　一般資訊不取代正式委任或個案法律、稅務意見　｜　<a href="https://homegoestate.github.io/">返回官網</a></p>
 </div>
 <script src="booking-config.js"></script>
+<script src="map-intake.js"></script>
 <script>
 (function () {
   "use strict";
@@ -430,16 +455,17 @@
     document.getElementById("bookingFlow").scrollIntoView({behavior:"smooth",block:"start"});
     if(step===2 && reload!==false)loadAvailability();
   }
-  next.addEventListener("click",async function(){
+  async function proceed(copyOnly){
     if(!valid())return;
     if(state.step<3){move(state.step+1);return;}
+    var sourceHash=window.location.hash;
     if(state.mode==="slot"&&state.start){
       var advisor=state.advisor, chosen=state.slots.find(function(s){return s.start===state.start});
       var serial=++requestSerial;
       submitting=true;next.disabled=true;next.textContent="再次核對候選時間…";
       try {
         var result=await querySlots(advisor);
-        if(serial!==requestSerial || state.step!==3 || state.advisor!==advisor)return;
+        if(serial!==requestSerial || state.step!==3 || state.advisor!==advisor || window.location.hash!==sourceHash)return;
         if(!chosen || !result.slots.some(function(s){return s.start===chosen.start && s.end===chosen.end})){
           move(2,false);showManual("選取的候選時段已發生變更，請重新查詢或由專人協調。");return;
         }
@@ -455,8 +481,14 @@
       "希望顧問："+state.advisorLabel+"\n"+
       "申請時間："+when+"\n\n"+
       "我了解目前只是在申請，尚未保留時段、成立委任或完成預約。請專人與我確認案件內容、服務費用及收款方式；款項人工核對後，再次確認時間並正式建立行事曆。";
-    window.location.href=LINE_SEND+encodeURIComponent(message);
-  });
+    if(window.homegoMapIntake){
+      message=window.homegoMapIntake.enrich(message);
+      if(copyOnly)await window.homegoMapIntake.copy(message,"mapBookingFeedback");
+      else window.homegoMapIntake.openLine(message,"mapBookingFeedback");
+    }else window.location.href=LINE_SEND+encodeURIComponent(message);
+  }
+  next.addEventListener("click",function(){return proceed(false)});
+  document.getElementById("mapCopyBooking").addEventListener("click",function(){return proceed(true)});
   back.addEventListener("click",function(){if(state.step>0)move(state.step-1)});
   render();
 })();

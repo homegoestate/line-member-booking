@@ -167,6 +167,7 @@
     }
     @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
   </style>
+  <link rel="stylesheet" href="plan.css">
 </head>
 <body>
 <div class="page">
@@ -188,6 +189,7 @@
     <section class="map-intake" id="mapIntake" hidden aria-labelledby="mapHeading">
       <h1 id="mapHeading">您從台南房產地圖帶來的資料</h1>
       <p class="map-summary" id="mapSummary"></p>
+      <p class="plan-map-note">申請健檢會附上這份資料。只想詢問地圖資料，也可以直接傳到 LINE。</p>
       <details><summary>查看詢問編號</summary><p class="map-summary" id="mapInquiryId"></p></details>
       <button class="primary" id="mapInquiryLabel" type="button">帶這兩筆成交到 LINE 詢問</button>
       <button class="plain-link" id="mapCopyInquiry" type="button">複製詢問文字</button>
@@ -195,7 +197,58 @@
       <p class="map-feedback" id="mapInquiryFeedback" role="status"></p>
       <textarea class="map-text" id="mapInquiryFeedbackText" aria-label="可複製的詢問文字" readonly hidden></textarea>
     </section>
-    <p class="notice" id="mapInvalid" role="status" hidden>地圖資料不完整。請回到地圖重新選擇門牌，或繼續下方的一般預約。</p>
+    <p class="notice" id="mapInvalid" role="status" hidden>地圖資料不完整。請回到地圖重新選擇門牌，或繼續下方的一般預約。<span>送出前請重新確認想詢問的房子。</span></p>
+    <section class="plan" id="planCheck" aria-labelledby="planTitle">
+      <div class="plan-intro">
+        <div>
+          <div class="plan-heading">
+            <h2 id="planTitle">決定前 30 分鐘健檢</h2>
+            <strong id="planPrice">1,500 元</strong>
+          </div>
+          <p id="planReply"><strong>上班日當天回覆</strong><span>（下班後或假日送出，下一個上班日回覆）</span></p>
+        </div>
+        <div class="plan-choices" role="group" aria-label="選擇健檢內容">
+          <button type="button" id="planSeller" aria-controls="planDetails" aria-pressed="false" aria-expanded="false">我要賣</button>
+          <button type="button" id="planBuyer" aria-controls="planDetails" aria-pressed="false" aria-expanded="false">我要買</button>
+        </div>
+      </div>
+      <div id="planDetails" hidden>
+        <div class="plan-content">
+          <div class="plan-offer">
+            <h3>和專人談 30 分鐘，再拿到一頁摘要</h3>
+            <p id="planOffer" aria-live="polite"></p>
+            <p class="plan-method">用電話談，或到台南市北區的公司談，由你選。</p>
+              <p class="plan-review">事務所人員先整理，再由地政士檢查確認。</p>
+            <p id="planPlace" hidden></p>
+              <p id="planPlaceHint" hidden>請在 LINE 補充社區名稱和樓層。</p>
+          </div>
+          <div class="plan-request">
+            <label for="planPeriod">希望時段
+              <select id="planPeriod">
+                <option value="上午">上午</option>
+                <option value="下午">下午</option>
+                <option value="晚上">晚上</option>
+                <option value="時間彈性，請專人協調" selected>時間彈性，請專人協調</option>
+              </select>
+            </label>
+            <label for="planDay"><span>希望日期<span>（可不填）</span></span>
+              <input type="date" id="planDay" aria-describedby="planDayError">
+            </label>
+            <p id="planDayError" role="alert" hidden>請選今天或之後的日期，或將日期留白。</p>
+            <a id="planSubmit" referrerpolicy="no-referrer" aria-describedby="planSendNote">用 LINE 送出申請</a>
+            <p id="planSendNote">LINE 打開後請按「傳送」，專人才會收到。這時還沒付款。</p>
+            <p id="planSellHint" hidden>試算圖卡可以在 LINE 對話裡一起傳，專人就不用再問一次。</p>
+          </div>
+        </div>
+        <div id="planTerms">
+          <p>同仁先和你確認內容，你同意後才付款。付款並由專人確認時間後，預約才成立。</p>
+          <p>諮詢開始前取消，全額退費。這筆費用不折抵後續代辦費。</p>
+          <p>只依公開成交紀錄和你提供的數字整理計算，不做估價，也不保證實際成交價、稅額或貸款結果。</p>
+          <p>正式受任及收費主體，依委任文件確認。</p>
+        </div>
+      </div>
+    </section>
+    <h2 id="otherBookingTitle">要問其他事？從這裡選</h2>
     <div class="flow" id="bookingFlow">
       <aside class="aside">
         <span class="aside-label">BOOKING PROCESS</span>
@@ -273,6 +326,7 @@
           </div>
           <div class="confirm-note">付款前先確認服務內容、顧問與費用
             <p>LINE 聯繫 → 專人確認 → 說明費用 → 客戶付款 → 人工核帳 → 再次確認無衝突 → 正式建立行事曆。</p>
+            <p>送出後，上班日當天回覆。費用由專人先說明，你同意後才付款。</p>
           </div>
           <button class="plain-link" type="button" id="mapCopyBooking" hidden>複製完整申請文字</button>
           <p class="map-feedback" id="mapBookingFeedback" role="status"></p>
@@ -289,6 +343,7 @@
 </div>
 <script src="booking-config.js"></script>
 <script src="map-intake.js"></script>
+<script src="plan.js"></script>
 <script>
 (function () {
   "use strict";

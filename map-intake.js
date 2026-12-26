@@ -67,7 +67,8 @@
     }
     const key = marker.toString();
     const saved = history.state?.homegoMap;
-    let rid = current?.key === key ? current.rid : saved?.key === key && uuid.test(saved.rid) ? saved.rid : null;
+    // 切換紀錄時，畫面還可能停在上一筆。只採用目的紀錄內相符的編號。
+    let rid = saved?.key === key && uuid.test(saved.rid) ? saved.rid : null;
     if (!rid) {
       rid = crypto.randomUUID();
       history.replaceState({ ...history.state, homegoMap: { key, rid } }, "");
@@ -149,6 +150,7 @@
   const inquiry = () => enrich("【台南房產地圖諮詢】\n我想了解這個門牌的成交情況，請專人與我聯繫。");
   byId("mapInquiryLabel").addEventListener("click", () => { if (current) openLine(inquiry(), "mapInquiryFeedback"); });
   byId("mapCopyInquiry").addEventListener("click", () => { if (current) copy(inquiry(), "mapInquiryFeedback"); });
+  window.addEventListener("popstate", refresh);
   window.addEventListener("hashchange", refresh);
   window.addEventListener("pageshow", refresh);
   refresh();

@@ -1,0 +1,180 @@
+/* 預約頁沿用原來的字型、色票與按鈕圓角。 */
+.plan {
+  padding: 30px clamp(20px, 5vw, 56px);
+  color: var(--navy);
+  background: var(--ivory);
+  border-bottom: 1px solid #ded8cb;
+}
+.plan p, .plan h2, .plan h3, #otherBookingTitle { margin: 0; }
+.plan-intro, .plan-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(340px, 1fr);
+  gap: clamp(24px, 4vw, 56px);
+  align-items: center;
+}
+.plan-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 20px;
+  line-height: 1.35;
+}
+#planTitle {
+  font: 800 clamp(25px, 2.5vw, 32px)/1.35 "Noto Serif TC", "PMingLiU", serif;
+}
+#planPrice { font-size: 25px; color: var(--ok); white-space: nowrap; }
+#planReply { margin-top: 6px; line-height: 1.55; }
+#planReply span, .plan-request label span span { font-size: 14px; color: #455e6b; }
+.plan-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.plan-choices button, #planSubmit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 12px;
+  border-radius: 12px;
+  min-height: 50px;
+  font-weight: 900;
+  font-size: 17px;
+  line-height: 1.4;
+  text-decoration: none;
+}
+.plan-choices button {
+  border: 1.5px solid var(--navy);
+  background: #fff;
+  color: var(--navy);
+}
+.plan-choices button:hover { background: #e6eeec; }
+.plan-choices button[aria-pressed="true"] { background: var(--navy); color: #fff; }
+.plan-choices button[aria-pressed="true"]::before {
+  content: "";
+  display: inline-block;
+  width: 11px;
+  height: 6px;
+  margin: 0 10px 4px 0;
+  border: solid var(--gold-light);
+  border-width: 0 0 2px 2px;
+  transform: rotate(-45deg);
+}
+.plan :focus-visible { outline-color: #96691d; }
+.plan-content { align-items: start; margin-top: 20px; }
+.plan-offer { line-height: 1.7; }
+.plan-offer h3 { font-size: 20px; line-height: 1.5; }
+#planOffer { margin: 8px 0; color: var(--ink); }
+.plan .plan-method { color: var(--ink); font-size: 15px; margin-bottom: 4px; }
+.plan-review { font-size: 15px; font-weight: 700; color: var(--ok); }
+#planPlace {
+  margin-top: 10px;
+  padding-left: 10px;
+  border-left: 3px solid var(--gold);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.plan-request { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.plan-request label {
+  display: grid;
+  grid-template-columns: 128px minmax(0, 1fr);
+  align-items: center;
+  font-size: 15px;
+  font-weight: 700;
+}
+.plan-request select, .plan-request input {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 46px;
+  border-radius: 10px;
+  border: 1px solid #7c8e94;
+  background: #fff;
+  color: var(--ink);
+  font: 400 16px/1.4 "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+  padding: 7px 8px;
+}
+#planSubmit { background: var(--ok); color: #fff; cursor: pointer; }
+#planSubmit:hover { background: #185341; }
+#planSubmit[aria-disabled="true"] { background: #526570; cursor: not-allowed; }
+.plan-offer h3, .plan-offer p, .plan-request p, #planTerms p { text-wrap: balance; }
+.plan-request p, #planTerms { font-size: 14px; line-height: 1.6; }
+#planDayError { color: #913626; }
+#planSellHint { color: var(--ok); font-weight: 700; }
+#planTerms { margin-top: 18px; padding-top: 14px; border-top: 1px solid #d6cfbe; color: #405563; }
+#planTerms p + p { margin-top: 3px; }
+#otherBookingTitle {
+  background: #fff;
+  padding: 17px clamp(18px, 5vw, 56px);
+  font-size: 19px;
+  color: var(--navy);
+  border-bottom: 1px solid var(--line);
+}
+.plan-map-note, #mapIntake.plan-compact > .plain-link + p { display: none; }
+#mapIntake.plan-compact .plan-map-note { display: block; color: var(--ink); }
+#mapIntake summary { min-height: 44px; padding-block: 9px; cursor: pointer; }
+
+/* 讓既有流程的小字、提示與點按範圍一併符合手機閱讀需要。 */
+.logo small, .kicker, .aside-label, .eyebrow, .date small, .status, .after { font-size: 14px; }
+@media (max-width: 680px) {
+  .return, .choice small, .steps li { font-size: 14px; }
+}
+.logo, .return, .after a, .plain-link { min-height: 44px; }
+.return, .after a { display: inline-flex; align-items: center; }
+.after { color: #4c606b; }
+@media (max-width: 820px) {
+  .plan { padding: 20px; }
+  .plan-intro, .plan-content { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .plan-heading { justify-content: space-between; gap: 4px 10px; }
+  #planReply span { display: block; }
+  .plan-content { margin-top: 14px; }
+  .plan-offer h3 { font-size: 18px; }
+  #planOffer { margin: 4px 0; }
+  .plan-request { gap: 8px; }
+  .plan-request label { grid-template-columns: 95px minmax(0, 1fr); }
+  .plan-request label span span { display: block; line-height: 1.25; }
+  #bookingBanner.plan-compact { display: block; padding: 13px 16px; }
+  #bookingBanner.plan-compact :is(.kicker, .header-tag, br, p) { display: none; }
+  #bookingBanner.plan-compact h1 { margin: 0; font-size: clamp(17px, 4.8vw, 24px); text-align: center; }
+  #mapIntake.plan-compact { padding: 12px 16px; }
+  #mapIntake.plan-compact h1 { margin: 0; font-size: 19px; }
+  #mapIntake.plan-compact p { margin: 4px 0; font-size: 14px; line-height: 1.45; }
+  #mapIntake.plan-compact button { font-size: 14px; padding: 9px; margin: 0; min-height: 44px; }
+}
+@media (max-width: 480px) {
+  .plan { padding: 16px; }
+  #planTitle { font-size: clamp(20px, 5.8vw, 25px); }
+  #planPrice { font-size: 21px; }
+  #planReply { margin-top: 3px; }
+  .plan-intro, .plan-content { gap: 10px; }
+  .plan-content { margin-top: 12px; }
+  .plan-offer { line-height: 1.5; }
+  .plan-offer h3 { font-size: 17px; }
+  .plan-choices button { min-height: 46px; }
+  .plan-request label { grid-template-columns: 82px minmax(0, 1fr); }
+  .plan-request input, .plan-request select { padding-inline: 6px; }
+  #otherBookingTitle { font-size: 17px; }
+}
+@media (max-width: 350px) {
+  .plan { padding-inline: 12px; }
+  .plan-request label { grid-template-columns: 74px minmax(0, 1fr); }
+}
+
+.logo small { color: #4b616e; }
+
+/* 保留四步既有背景、間距與控制項，只調整偏淡的前景文字。 */
+#bookingFlow .steps li:not(.current) { color: #52646f; }
+#bookingFlow .eyebrow { color: #516e55; }
+#bookingFlow .choice .glyph { color: #805f27; }
+#bookingFlow .primary:disabled { color: #344b58; }
+#bookingFlow .status { color: #516569; }
+
+/* 走健檢入口時，地圖詢問採用次要按鈕，原有詢問功能照常。 */
+#mapIntake.plan-compact #mapInquiryLabel {
+  background: transparent; color: var(--navy); border: 1px solid var(--navy);
+}
+#mapIntake.plan-compact #mapInquiryLabel:hover { background: #fff; }
+#planPlaceHint { margin-top: 6px; font-weight: 700; color: var(--navy); }
+
+@media (max-width: 480px) {
+  #bookingBanner.plan-compact { padding: 8px 12px; }
+  #bookingBanner.plan-compact h1 { text-wrap: balance; line-height: 1.25; }
+  .plan:has(#planDetails:not([hidden])) { padding-block: 12px; }
+  .plan-offer, .plan-offer h3 { line-height: 1.4; }
+  .plan-request label span span { line-height: 1.2; }
+}

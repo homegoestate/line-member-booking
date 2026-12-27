@@ -122,10 +122,13 @@
     });
   }
 
-  function staffLink(booking) {
-    const c = current.context;
-    const params = new URLSearchParams({ staffConsult: current.rid, address: staffAddress(c), kind: c.kind });
-    if (c.b) {
+  function staffLink(booking, rid, c) {
+    const params = new URLSearchParams({ staffConsult: rid });
+    if (c) {
+      params.set("address", staffAddress(c));
+      params.set("kind", c.kind);
+    }
+    if (c?.b) {
       params.set("floors", [c.a.label, c.b.label].join(","));
       params.set("a", c.a.id);
       params.set("b", c.b.id);
@@ -145,10 +148,19 @@
     return "https://homegoestate.github.io/receipts/#" + params.toString();
   }
 
+  function withStaffLink(message, booking, key = "homegoConsult") {
+    let rid = history.state?.[key];
+    if (!matches(rid, uuid)) {
+      rid = crypto.randomUUID();
+      history.replaceState({ ...history.state, [key]: rid }, "");
+    }
+    return [message, "", "承辦開啟｜排預約、開收據", staffLink(booking, rid), "HG-ID " + rid].join("\n");
+  }
+
   function enrich(message, booking) {
     if (!current) return message;
     return [message, "", "台南房產地圖", current.text, "承辦開啟｜排預約、開收據",
-      staffLink(booking), "HG-ID " + current.rid, current.marker].join("\n");
+      staffLink(booking, current.rid, current.context), "HG-ID " + current.rid, current.marker].join("\n");
   }
 
   function openLine(message, feedback) {
@@ -179,7 +191,7 @@
   window.addEventListener("hashchange", refresh);
   window.addEventListener("pageshow", refresh);
   refresh();
-  window.homegoMapIntake = { enrich, openLine, copy,
+  window.homegoMapIntake = { enrich, withStaffLink, openLine, copy,
     get single() { return current?.context.picked === 1; },
     get community() { return Boolean(current?.context.picked && /^c\d+$/.test(current.context.doorId)); }
   };

@@ -3,16 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-tOX15PzQOg8xMWwuzWzqCpFqcTXiPV3ikqSJcjrfbqU='; script-src-attr 'none'; style-src 'self' 'sha256-dHz5td42PKYXkOSNDJOe56d1D77x2oYpbcRBQXm5qcA='; connect-src 'self' https://nexus-line-bot.vercel.app; img-src 'self' data:; font-src 'self'; frame-src 'none'; worker-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-ThqTA7En0Rv/bb/olxHHIin/AxNQZifOLasYt9ZppvY='; script-src-attr 'none'; style-src 'self' 'sha256-dHz5td42PKYXkOSNDJOe56d1D77x2oYpbcRBQXm5qcA='; connect-src 'self' https://nexus-line-bot.vercel.app; img-src 'self' data:; font-src 'self'; frame-src 'none'; worker-src 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>預約不動產付費諮詢｜選擇顧問與時段｜宏國地政｜易丞地政</title>
   <link rel="canonical" href="https://homegoestate.github.io/line-member-booking/">
-  <meta name="description" content="選擇不動產諮詢項目、顧問與希望時段，核對申請內容後用 LINE 送出。款項經專人確認後，預約才正式成立。">
+  <meta name="description" content="選擇不動產諮詢項目、顧問與希望時段，核對申請內容後用 LINE 送出。付款並由專人確認時間後，預約才成立。">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="zh_TW">
   <meta property="og:site_name" content="宏國地政｜易丞地政">
   <meta property="og:title" content="預約不動產付費諮詢｜選擇顧問與時段｜宏國地政｜易丞地政">
-  <meta property="og:description" content="選擇不動產諮詢項目、顧問與希望時段，核對申請內容後用 LINE 送出。款項經專人確認後，預約才正式成立。">
+  <meta property="og:description" content="選擇不動產諮詢項目、顧問與希望時段，核對申請內容後用 LINE 送出。付款並由專人確認時間後，預約才成立。">
   <meta property="og:url" content="https://homegoestate.github.io/line-member-booking/">
   <meta property="og:image" content="https://homegoestate.github.io/line-member-booking/assets/og/booking.jpg">
   <meta property="og:image:type" content="image/jpeg">
@@ -21,10 +21,10 @@
   <meta property="og:image:alt" content="預約付費諮詢，怎麼選顧問和時間？">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="預約不動產付費諮詢｜選擇顧問與時段｜宏國地政｜易丞地政">
-  <meta name="twitter:description" content="選擇不動產諮詢項目、顧問與希望時段，核對申請內容後用 LINE 送出。款項經專人確認後，預約才正式成立。">
+  <meta name="twitter:description" content="選擇不動產諮詢項目、顧問與希望時段，核對申請內容後用 LINE 送出。付款並由專人確認時間後，預約才成立。">
   <meta name="twitter:image" content="https://homegoestate.github.io/line-member-booking/assets/og/booking.jpg">
   <meta name="twitter:image:alt" content="預約付費諮詢，怎麼選顧問和時間？">
-  <script type="application/ld+json">[{"@context":"https://schema.org","@graph":[{"@type":"WebPage","url":"https://homegoestate.github.io/line-member-booking/","name":"付費專業諮詢","description":"選擇不動產諮詢項目、顧問與希望時段，核對申請內容後用 LINE 送出。款項經專人確認後，預約才正式成立。","inLanguage":"zh-Hant-TW","image":"https://homegoestate.github.io/line-member-booking/assets/og/booking.jpg"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首頁","item":"https://homegoestate.github.io/"},{"@type":"ListItem","position":2,"name":"付費專業諮詢","item":"https://homegoestate.github.io/line-member-booking/"}]}]}]</script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@graph":[{"@type":"WebPage","url":"https://homegoestate.github.io/line-member-booking/","name":"付費專業諮詢","description":"選擇不動產諮詢項目、顧問與希望時段，核對申請內容後用 LINE 送出。付款並由專人確認時間後，預約才成立。","inLanguage":"zh-Hant-TW","image":"https://homegoestate.github.io/line-member-booking/assets/og/booking.jpg"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首頁","item":"https://homegoestate.github.io/"},{"@type":"ListItem","position":2,"name":"付費專業諮詢","item":"https://homegoestate.github.io/line-member-booking/"}]}]}]</script>
   <meta name="theme-color" content="#092d43">
   
   
@@ -205,7 +205,7 @@
             <h2 id="planTitle">決定前 30 分鐘健檢</h2>
             <strong id="planPrice">1,500 元</strong>
           </div>
-          <p id="planReply"><strong>上班日當天回覆</strong><span>（下班後或假日送出，下一個上班日回覆）</span></p>
+          <p id="planReply"><strong id="planDeadline">上班日當天回覆，下班後或假日順延至下一個上班日。</strong><span>週一至週五 08:30–17:30，放假日順延。</span></p>
         </div>
         <div class="plan-choices" role="group" aria-label="選擇健檢內容">
           <button type="button" id="planSeller" aria-controls="planDetails" aria-pressed="false" aria-expanded="false">我要賣</button>
@@ -223,21 +223,43 @@
               <p id="planPlaceHint" hidden>請在 LINE 補充社區名稱和樓層。</p>
           </div>
           <div class="plan-request">
-            <label for="planPeriod">希望時段
+            <div class="time-heading">
+              <strong>希望時段，還沒保留</strong>
+              <button id="planRetry" type="button" hidden>重新查詢</button>
+            </div>
+            <p id="planStatus" role="status"></p>
+            <div id="planSlots" role="region" tabindex="0" aria-label="希望時段，還沒保留。往下捲動可選其他時間" hidden></div>
+            <div id="planControls" hidden>
+              <span id="planScrollHint">↓ 往下滑看其他時間</span>
+              <button id="planFlex" type="button">都不行，請專人協調</button>
+            </div>
+            <div id="planManual">
+            <label for="planPeriod">偏好時段
               <select id="planPeriod">
                 <option value="上午">上午</option>
                 <option value="下午">下午</option>
                 <option value="晚上">晚上</option>
-                <option value="時間彈性，請專人協調" selected>時間彈性，請專人協調</option>
+                <option value="時間彈性，請專人協調" selected>都不行，請專人協調</option>
               </select>
             </label>
             <label for="planDay"><span>希望日期<span>（可不填）</span></span>
-              <input type="date" id="planDay" aria-describedby="planDayError">
+              <input type="date" id="planDay" aria-describedby="planDayError" disabled>
             </label>
-            <p id="planDayError" role="alert" hidden>請選今天或之後的日期，或將日期留白。</p>
+            <p id="planDayError" role="alert" hidden>請選今天起的上班日，或將日期留白。</p>
+            </div>
+            <p id="planChoice" aria-live="polite"></p>
             <a id="planSubmit" referrerpolicy="no-referrer" aria-describedby="planSendNote">用 LINE 送出申請</a>
-            <p id="planSendNote">LINE 打開後請按「傳送」，專人才會收到。這時還沒付款。</p>
+            <p id="planSendNote">到 LINE 按「傳送」才會送出，目前不用付款。</p>
             <p id="planSellHint" hidden>試算圖卡可以在 LINE 對話裡一起傳，專人就不用再問一次。</p>
+          </div>
+          <div class="next-steps" id="planAfter">
+            <strong>送出後怎麼安排？</strong>
+            <ol>
+              <li id="planFollow">專人回覆，和你確認內容與費用。</li>
+              <li><strong>你同意內容和費用後才付款。</strong>這時預約還沒成立。</li>
+              <li><strong>付款後，再由專人確認時間。</strong>這兩件事都完成，預約才成立。</li>
+            </ol>
+            <p id="planPrepare"></p>
           </div>
         </div>
         <div id="planTerms">
@@ -286,7 +308,7 @@
         </section>
         <section class="panel" data-panel="2" aria-labelledby="heading-2">
           <p class="eyebrow">STEP 03 / TIME</p><h2 id="heading-2">選擇希望諮詢時間</h2>
-          <p class="lead">有連接授權行事曆時，才會顯示剛查詢的候選時段；所有時段均非保留席位。</p>
+          <p class="lead">希望時段，還沒保留。時間以台灣時間為準。</p>
           <div class="availability-state" id="availabilityStatus" role="status" aria-live="polite"><strong>時段待查詢</strong>　請先選擇顧問。</div>
           <div id="realAvailability" hidden>
             <div class="dates" id="availableDays" aria-label="可申請日期"></div>
@@ -295,10 +317,10 @@
           </div>
           <div class="manual-box" id="manualEntry">
             <h3>由專人協調時間</h3>
-            <p>以下是您希望的時段，不是系統顯示的即時空檔；送出 LINE 後仍需人工回覆確認。</p>
+            <p>請填方便聯絡的上班日，或把日期留白。專人會再和您確認。</p>
             <div class="fields">
               <label class="field" for="preferredDate">希望日期（可不填）
-                <input type="date" id="preferredDate">
+                <input type="date" id="preferredDate" aria-describedby="preferredError" disabled>
               </label>
               <label class="field" for="preferredPeriod">偏好時段
                 <select id="preferredPeriod">
@@ -311,6 +333,7 @@
               </label>
             </div>
           </div>
+          <p id="preferredError" role="alert" hidden>請選今天起的上班日，或將日期留白。</p>
           <button type="button" class="plain-link" id="retryAvailability">重新查詢可申請時間 →</button>
           <p class="status">行事曆僅用於排除既有行程；若同步失敗或顧問未設定可服務時段，不會顯示任何假空檔。</p>
         </section>
@@ -320,13 +343,18 @@
           <div class="summary">
             <div class="summary-row"><span>諮詢服務</span><strong id="sumService">—</strong></div>
             <div class="summary-row"><span>希望顧問</span><strong id="sumAdvisor">—</strong></div>
-            <div class="summary-row"><span>申請時段</span><strong id="sumTime">—</strong></div>
+            <div class="summary-row"><span>希望時段，還沒保留</span><strong id="sumTime">—</strong></div>
             <div class="summary-row" id="mapReview" hidden><span>附上地圖資料</span><strong class="map-summary" id="sumMap"></strong></div>
             <div class="summary-row"><span>預約狀態</span><strong>待專人聯繫，尚未成立</strong></div>
           </div>
-          <div class="confirm-note">付款前先確認服務內容、顧問與費用
-            <p>LINE 聯繫 → 專人確認 → 說明費用 → 客戶付款 → 人工核帳 → 再次確認無衝突 → 正式建立行事曆。</p>
-            <p>送出後，上班日當天回覆。費用由專人先說明，你同意後才付款。</p>
+          <div class="confirm-note next-steps"><strong id="reviewDeadline"></strong>
+            <ol>
+              <li>專人回覆，確認內容、顧問與費用。</li>
+              <li><strong>你同意內容和費用後才付款。</strong>這時預約還沒成立。</li>
+              <li><strong>付款後，再由專人確認時間。</strong>這兩件事都完成，預約才成立。</li>
+            </ol>
+            <p>賣方先準備權狀、房貸餘額。買方先準備想看的物件、自備款。</p>
+            <p>送出後，上班日當天回覆。費用由專人先說明，你同意後才付款。下班後或假日送出，順延下一個上班日。上班時間為週一至週五 08:30–17:30。</p>
           </div>
           <button class="plain-link" type="button" id="mapCopyBooking" hidden>複製完整申請文字</button>
           <p class="map-feedback" id="mapBookingFeedback" role="status"></p>
@@ -343,12 +371,15 @@
 </div>
 <script src="booking-config.js"></script>
 <script src="map-intake.js"></script>
-<script src="plan.js"></script>
+<script src="holidays.js"></script>
+<script src="workdays.js"></script>
+<script defer src="plan.js"></script>
 <script>
 (function () {
   "use strict";
   var LINE_SEND = "https://line.me/R/oaMessage/%40604gpqef/?";
   var TZ = "Asia/Taipei";
+  var workdays = window.homegoWorkdays;
   var state = {step:0,service:"",advisor:"",advisorLabel:"",mode:"manual",start:"",slots:[],pickedDay:"",checkedAt:""};
   var panels = Array.from(document.querySelectorAll(".panel"));
   var steps = Array.from(document.querySelectorAll(".steps li"));
@@ -395,19 +426,33 @@
     state.mode="manual";state.start="";state.slots=[];state.checkedAt="";
     pickOne("#advisorChoices","button",button);render();
   });
-  preferredDate.addEventListener("change",render);
-  preferredPeriod.addEventListener("change",render);
+  function editPreference(){
+    if(loading && state.step===2){
+      showManual("依你填的偏好由專人協調。若要看空檔，請重新查詢。");
+    }else render();
+  }
+  [preferredDate,preferredPeriod].forEach(function(field){
+    field.addEventListener("input",editPreference);
+    field.addEventListener("change",editPreference);
+  });
   function manualSummary(){
     var parts=[];
     if(preferredDate.value)parts.push(preferredDate.value);
     parts.push(preferredPeriod.value||"待專人協調");
     return parts.join("　")+"（希望時段，尚未確認）";
   }
-  function slotSummary() {return dateParts(state.start)+"　"+labelSlot(state.start)+"（僅供申請，未保留）";}
+  function slotSummary() {
+    var slot=state.slots.find(function(s){return s.start===state.start});
+    return dateParts(state.start)+"　"+labelSlot(state.start)+(slot?"–"+labelSlot(slot.end):"")+"（希望時段，還沒保留）";
+  }
+  function manualDateOK(){
+    return !preferredDate.validity?.badInput && (!preferredDate.value ||
+      (preferredDate.value>=todayTaipei() && (!workdays || workdays.isOpen(preferredDate.value))));
+  }
   function validTime() {
-    if(state.mode==="slot")return !!state.start && Date.parse(state.start)>Date.now()
+    if(state.mode==="slot")return !!state.start && Date.now()<noticeLimit(state.advisor,state.start)
       && Number.isFinite(Date.parse(state.checkedAt)) && Date.now()-Date.parse(state.checkedAt)<180000;
-    return !!preferredPeriod.value && (!preferredDate.value || preferredDate.value>=todayTaipei());
+    return !!preferredPeriod.value && manualDateOK();
   }
   function valid() {
     if(loading || submitting)return false;
@@ -425,6 +470,12 @@
     });
     back.hidden=state.step===0;
     preferredDate.min=todayTaipei();
+    var dateError=document.getElementById("preferredError");
+    dateError.hidden=state.mode==="slot" || manualDateOK();
+    preferredDate.setAttribute("aria-invalid",String(!dateError.hidden));
+    dateError.textContent=preferredDate.value && workdays && !workdays.known(preferredDate.value) ?
+      "這一年的放假日待核，請把日期留白，由專人協調。" : "請選今天起的上班日，或將日期留白。";
+    if(workdays)workdays.refresh();
     var enabled=valid();var labels=["下一步：選擇顧問","下一步：選擇時間","下一步：確認申請","前往 LINE 傳送申請"];
     var missing=["請先選擇服務","請先選擇顧問","請先選擇偏好時段","請確認申請"];
     next.disabled=!enabled;next.textContent=enabled?labels[state.step]:missing[state.step];
@@ -439,12 +490,15 @@
   function showManual(reason) {
     requestSerial++;clearTimeout(expiryTimer);loading=false;
     realBox.hidden=true;manualBox.hidden=false;
+    document.getElementById("availableDays").replaceChildren();
+    document.getElementById("availableTimes").replaceChildren();
     state.mode="manual";state.start="";state.slots=[];state.checkedAt="";
     if(reason)setStatus(reason,true);
     render();
   }
   function showSlots() {
-    state.slots=state.slots.filter(function(s){return Date.parse(s.start)>Date.now()});
+    state.slots=state.slots.filter(function(s){return Date.now()<noticeLimit(state.advisor,s.start)});
+    if(!state.slots.some(function(s){return s.start===state.start}))state.start="";
     var dates=Array.from(new Set(state.slots.map(function(s){return dateParts(s.start)})));
     if(!dates.length){showManual("目前沒有可查詢的候選時段；可填寫希望時間，由專人協調。");return;}
     realBox.hidden=false;manualBox.hidden=true;state.mode="slot";
@@ -452,6 +506,7 @@
     var days=document.getElementById("availableDays");days.replaceChildren();
     dates.forEach(function(day){
       var b=document.createElement("button");b.type="button";b.className="date";
+      b.dataset.day=day;
       b.textContent=labelDay(day);b.setAttribute("aria-pressed",String(day===state.pickedDay));
       b.addEventListener("click",function(){state.pickedDay=day;state.start="";showSlots();});
       days.appendChild(b);
@@ -459,6 +514,7 @@
     var times=document.getElementById("availableTimes");times.replaceChildren();
     state.slots.filter(function(s){return dateParts(s.start)===state.pickedDay}).forEach(function(s){
       var b=document.createElement("button");b.type="button";b.className="slot";
+      b.dataset.start=s.start;
       b.textContent=labelSlot(s.start);b.setAttribute("aria-pressed",String(state.start===s.start));
       b.addEventListener("click",function(){state.start=s.start;showSlots();});
       times.appendChild(b);
@@ -470,32 +526,81 @@
     if(typeof v!=="string" || !/^https:\/\/[a-z0-9.-]+\/api\/consult-availability\/?$/i.test(v.trim()))return "";
     return v.trim();
   }
-  async function querySlots(advisor) {
+  // 只從各自查回的空檔篩選，分開設定，不互借行事曆。分鐘採台灣時間。
+  // 第二位來源目前依兩份樣本及本輪交辦保守限制，正式班表與提前量仍待核。
+  const serviceRules = new Map([
+    ["yi-cheng",  {hours:[["09:00","12:00"],["14:00","17:00"]], notice:24, step:30, full:60}],
+    ["ming-zong", {hours:[["09:00","12:00"],["14:00","17:00"]], notice:24, step:30, full:60}]
+  ]);
+  function noticeLimit(advisor,start) {
+    const rule=serviceRules.get(advisor);
+    // 剛好 24 小時仍可選，下一毫秒失效。
+    return rule ? Date.parse(start)-rule.notice*3600000+1 : 0;
+  }
+  function fitsService(advisor,slot,minutes) {
+    const rule=serviceRules.get(advisor);
+    if(!rule || Date.now()>=noticeLimit(advisor,slot.start))return false;
+    const from=slot.start.slice(11,16), to=slot.end.slice(11,16);
+    const available=(Date.parse(slot.end)-Date.parse(slot.start))/60000;
+    // 健檢可使用半小時或完整一小時空檔。四步只接受核定的一小時。
+    if(available!==rule.full && !(minutes===30 && available===30))return false;
+    if(Number(from.slice(3))%rule.step!==0)return false;
+    return rule.hours.some(function(range){return from>=range[0] && to<=range[1]});
+  }
+  async function querySlots(advisor,minutes=60) {
     var endpoint=backendUrl();
-    if(!endpoint)throw new Error("not_configured");
+    if(!endpoint || preferredDate.disabled)throw new Error("not_configured");
     var target=new URL(endpoint);target.searchParams.set("advisor",advisor);
     target.searchParams.set("days","14");target.searchParams.set("from",todayTaipei());
-    var controller=new AbortController();var timeout=setTimeout(function(){controller.abort()},22000);
+    var controller=new AbortController();var timeout=setTimeout(function(){controller.abort()},6000);
     try {
-      var response=await fetch(target.toString(),{method:"GET",cache:"no-store",signal:controller.signal,headers:{"Accept":"application/json"}});
+      var response=await fetch(target.toString(),{method:"GET",cache:"no-store",referrerPolicy:"no-referrer",credentials:"omit",redirect:"error",signal:controller.signal,headers:{"Accept":"application/json"}});
       if(!response.ok)throw new Error("calendar_unavailable");
       var data=await response.json();
       if(!data || data.source!=="google-calendar-freebusy" || data.advisor!==advisor || data.timezone!==TZ || !Array.isArray(data.slots) || data.slots.length>120)
         throw new Error("invalid_calendar_response");
-      if(typeof data.checkedAt!=="string" || !Number.isFinite(Date.parse(data.checkedAt)) || Math.abs(Date.now()-Date.parse(data.checkedAt))>180000)
+      if(controller.signal.aborted || typeof data.checkedAt!=="string" ||
+          !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,3})?(?:Z|\+08:00)$/.test(data.checkedAt) ||
+          !Number.isFinite(Date.parse(data.checkedAt)) || Date.parse(data.checkedAt)>Date.now()+5000 || Date.now()-Date.parse(data.checkedAt)>=180000)
         throw new Error("stale_calendar_response");
       var stamp=/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+08:00$/;
       var seen=new Set();
       data.slots.forEach(function(s){
         if(!s || typeof s.start!=="string" || typeof s.end!=="string" || !stamp.test(s.start) || !stamp.test(s.end)
             || !Number.isFinite(Date.parse(s.start)) || !Number.isFinite(Date.parse(s.end))
+            || dateParts(s.start)!==s.start.slice(0,10) || dateParts(s.end)!==s.start.slice(0,10)
+            || s.end.slice(0,10)!==s.start.slice(0,10) || s.start.slice(17,19)!=="00" || s.end.slice(17,19)!=="00"
             || Date.parse(s.end)<=Date.parse(s.start) || seen.has(s.start))throw new Error("invalid_slot");
         seen.add(s.start);
       });
-      var clean=data.slots.filter(function(s){return Date.parse(s.start)>Date.now()})
+      var clean=data.slots.filter(function(s){
+        var day=s.start.slice(0,10);
+        return fitsService(advisor,s,minutes) && (!workdays ||
+          (workdays.isOpen(day) && day<workdays.shift(target.searchParams.get("from"),14)));
+      })
         .sort(function(a,b){return Date.parse(a.start)-Date.parse(b.start)});
       return {slots:clean,checkedAt:data.checkedAt};
     } finally {clearTimeout(timeout)}
+  }
+  // 兩個入口共用相同的查詢、資料檢查和失效期限。
+  window.homegoSlots={query:querySlots, clock:labelSlot, noticeLimit};
+  function watchExpiry(){
+    clearTimeout(expiryTimer);
+    if(state.mode!=="slot" || !state.slots.length)return;
+    const stale=Date.parse(state.checkedAt)+180000;
+    const limit=Math.min(stale,noticeLimit(state.advisor,state.slots[0].start));
+    const crossesNotice=limit<stale;
+    expiryTimer=setTimeout(function(){
+      if(state.mode!=="slot")return;
+      if(crossesNotice && Date.now()<stale &&
+          (!state.start || Date.now()<noticeLimit(state.advisor,state.start))){
+        showSlots();
+        watchExpiry();
+        return;
+      }
+      if(state.step===3)move(2,false);
+      showManual("候選時段查詢已逾時，請重新查詢或由專人協調。");
+    },Math.max(0,limit-Date.now()));
   }
   async function loadAvailability(){
     showManual("");
@@ -509,13 +614,9 @@
       if(serial!==requestSerial || state.step!==2)return;
       loading=false;
       state.slots=result.slots;state.checkedAt=result.checkedAt;state.start="";
-      setStatus("Google Calendar 已查詢（台灣時間）；候選時段不代表保留或預約成立。");
+      setStatus("已查詢行事曆。希望時段，還沒保留。");
       showSlots();
-      if(state.mode==="slot")expiryTimer=setTimeout(function(){
-        if(state.mode!=="slot")return;
-        if(state.step===3)move(2,false);
-        showManual("候選時段查詢已逾時，請重新查詢或由專人協調。");
-      },Math.max(0,180000-(Date.now()-Date.parse(result.checkedAt))));
+      watchExpiry();
     }catch(error) {
       if(serial!==requestSerial)return;
       showManual("目前無法取得經授權的 Google Calendar 時段。請提供希望日期及時段，交由專人協調。");
@@ -543,7 +644,7 @@
       try {
         var result=await querySlots(advisor);
         if(serial!==requestSerial || state.step!==3 || state.advisor!==advisor || window.location.hash!==sourceHash)return;
-        if(!chosen || !result.slots.some(function(s){return s.start===chosen.start && s.end===chosen.end})){
+        if(!chosen || !fitsService(advisor,chosen,60) || !result.slots.some(function(s){return s.start===chosen.start && s.end===chosen.end})){
           move(2,false);showManual("選取的候選時段已發生變更，請重新查詢或由專人協調。");return;
         }
         state.checkedAt=result.checkedAt;
@@ -557,7 +658,10 @@
       "諮詢服務："+state.service+"\n"+
       "希望顧問："+state.advisorLabel+"\n"+
       "申請時間："+when+"\n\n"+
-      "我了解目前只是在申請，尚未保留時段、成立委任或完成預約。請專人與我確認案件內容、服務費用及收款方式；款項人工核對後，再次確認時間並正式建立行事曆。";
+      "我了解目前只是在申請，尚未保留時段、成立委任或完成預約。希望時段，還沒保留。\n"+
+      (workdays?workdays.reply()+"。\n":"")+
+      "① 專人回覆並確認內容與費用。② 我同意後才付款。③ 付款且專人確認時間後，預約才成立。\n"+
+      "賣方先準備權狀、房貸餘額。買方先準備想看的物件、自備款。";
     if(window.homegoMapIntake){
       var booking={service:state.service,advisor:state.advisor,day:preferredDate.value,period:preferredPeriod.value};
       if(state.mode==="slot" && chosen){
@@ -566,6 +670,8 @@
         if(dateParts(chosen.end)===booking.day)booking.end=labelSlot(chosen.end);
       }
       message=window.homegoMapIntake.enrich(message,booking);
+      if(state.mode==="slot" && document.getElementById("mapIntake").hidden)
+        message=window.homegoMapIntake.withStaffLink(message,booking);
       if(copyOnly)await window.homegoMapIntake.copy(message,"mapBookingFeedback");
       else window.homegoMapIntake.openLine(message,"mapBookingFeedback");
     }else window.location.href=LINE_SEND+encodeURIComponent(message);
@@ -576,6 +682,7 @@
   render();
 })();
 </script>
+
 </body>
 </html>
 

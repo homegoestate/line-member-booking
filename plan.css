@@ -178,3 +178,102 @@
   .plan-offer, .plan-offer h3 { line-height: 1.4; }
   .plan-request label span span { line-height: 1.2; }
 }
+
+/* 健檢打開後，先讓客人看見回覆期限、希望時段與送出鍵。 */
+#planDeadline { color: #205d4d; font-size: 16px; }
+#planDeadline time, #reviewDeadline time {
+  display: inline-block; white-space: nowrap; font-size: 18px; font-weight: 900;
+  padding: 1px 3px 1px 8px; margin-right: 4px; border-radius: 5px;
+  background: #195641; color: white; font-variant-numeric: tabular-nums;
+}
+#planReply span { display: block; }
+#planReply { border-left: 3px solid var(--ok); padding-left: 8px; }
+#bookingBanner.plan-compact { display: block; padding: 16px 24px; }
+#bookingBanner.plan-compact :is(.kicker, .header-tag, br, p) { display: none; }
+#bookingBanner.plan-compact h1 { font-size: 22px; margin: 0; text-align: center; }
+.plan-request { align-content: start; gap: 6px; }
+.plan-request p { text-wrap: pretty; }
+.time-heading, #planControls { display: flex; justify-content: space-between; align-items: center; }
+.time-heading strong { font-size: 17px; }
+.time-heading button, #planControls button {
+  min-height: 44px; padding: 4px 2px; border: 0; background: transparent;
+  color: #155945; text-decoration: underline; text-underline-offset: 4px; font-weight: 700; font-size: 15px;
+}
+#planStatus { color: #435b68; line-height: 1.4; }
+#planStatus:empty, #planChoice:empty { display: none; }
+#planSlots, #planManual { display: grid; gap: 6px; }
+#planSlots {
+  /* 三列常用時間留在第一屏。其他空檔在同一區往下捲，送出區不跟著移動。 */
+  max-height: 144px;
+  overflow-y: auto;
+  scroll-snap-type: y proximity;
+  scrollbar-color: #638077 #e5ebe8;
+  scrollbar-width: thin;
+  padding-inline-end: 5px;
+}
+#planScrollHint { font-size: 14px; color: #425968; }
+.other-times {
+  color: #435b68;
+  font-size: 14px;
+  text-align: center;
+  border-top: 1px solid #c7d2ca;
+  padding-top: 5px;
+}
+.plan-row { display: grid; grid-template-columns: 92px repeat(3, minmax(0, 1fr)); gap: 6px; scroll-snap-align: start; }
+.plan-row strong {
+  display: flex; align-items: center; font-size: 15px; white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+.plan-slot {
+  background: #fff; color: var(--navy); min-height: 44px; border: 1px solid #809799;
+  border-radius: 9px; font-weight: 700; font-size: 16px; padding: 3px 0; font-variant-numeric: tabular-nums;
+}
+.plan-slot:hover { background: #e9f2ed; }
+.plan-slot[aria-pressed="true"] { background: #dcefe9; color: #124738; border-color: #175b48; box-shadow: inset 0 0 0 1px #175b48; }
+.plan-slot:focus-visible { outline-offset: -4px; }
+#planChoice { font-weight: 700; color: var(--navy); line-height: 1.5; overflow-wrap: anywhere; }
+#planChoice.is-picked { color: #754419; background: #fff0cf; padding-block: 5px; border-radius: 6px; text-align: center; }
+#planSubmit { min-height: 48px; }
+#planSendNote { color: #425968; }
+#preferredError, #planDayError { color: #913626; }
+.next-steps { color: #174c3f; background: #edf5ef; border-radius: 12px; padding: 12px 16px; margin-top: 6px; }
+.next-steps ol { padding-inline-start: 1.4em; margin: 4px 0; font-size: 15px; }
+.next-steps p { color: #294d44; }
+#planAfter { margin: 0; }
+#planAfter p { font-size: 15px; }
+.main-shell:has(#mapIntake.plan-compact:not([hidden])) { display: flex; flex-direction: column; }
+#mapIntake.plan-compact { order: 1; }
+#otherBookingTitle, #bookingFlow { order: 2; }
+@media (min-width: 821px) {
+  .plan:has(#planDetails:not([hidden])) { padding-block: 22px; }
+  .plan-intro, .plan-content { grid-template-columns: minmax(0, 1fr) minmax(345px, 1fr); }
+  .plan-offer { padding-block: 16px; border-top: 1px solid #d8d6c9; }
+  .plan-content { row-gap: 6px; grid-template-rows: auto 1fr; }
+  .plan-request { grid-column: 2; grid-row: 1 / span 2; }
+  #planAfter { grid-column: 1; grid-row: 2; }
+}
+@media (max-width: 820px) {
+  .plan-request { grid-row: 1; }
+  #planAfter { grid-row: 2; }
+  .plan-content { gap: 16px; }
+  .plan-offer { border-top: 1px solid #d8d6c9; padding-top: 14px; }
+  #planDetails .plan-request { gap: 5px; }
+  .plan-intro { gap: 9px; }
+  .plan .plan-choices button { min-height: 44px; padding-block: 7px; }
+  .plan-row { grid-template-columns: 85px repeat(3, minmax(0,1fr)); gap: 5px; }
+  #bookingBanner.plan-compact { padding: 9px 10px; }
+  #bookingBanner.plan-compact h1 { font-size: clamp(16px, 4.6vw, 20px); }
+  .topline { padding-block: 8px; }
+  #planDeadline { font-size: 15px; text-wrap: balance; }
+  #planReply { line-height: 1.4; }
+  #planControls { margin-block: -4px; }
+  #planChoice { text-wrap: balance; }
+  #mapInvalid { padding-block: 6px; margin-block: 4px; }
+}
+@media (max-width: 389px) {
+  #planDeadline { font-size: 14px; }
+  #planDeadline time { font-size: 16px; padding-inline: 5px 0; margin-right: 3px; }
+}
+@media (max-width: 360px) {
+  .plan-row { grid-template-columns: 83px repeat(3, minmax(0,1fr)); gap: 4px; }
+  .plan-row strong { font-size: 14px; }
+}

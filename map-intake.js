@@ -19,12 +19,28 @@
     Object.keys(object).length === names.length && names.every(name => Object.hasOwn(object, name));
   const matches = (value, pattern) => typeof value === "string" && !/[\r\n\u2028\u2029]/.test(value) && pattern.test(value);
 
-  function validSale(sale) {
-    if (!fixedKeys(sale, ["id", "date", "label"]) || !matches(sale.id, token) ||
-        !matches(sale.date, /^\d{4}-\d{2}-\d{2}$/) ||
+  const notes = new Set(["車位價款未分列", "車位價與面積未完整分列", "車位面積未分列", "車位無法拆算", "單價不列入比較"]);
+  const saleDate = sale => sale.date.startsWith("?") ? "日期待核 " + sale.date.slice(1) : sale.date;
+  function validSale(sale, picked = false) {
+    const keys = ["id", "date", "label"];
+    if (picked && notes.has(sale?.note)) keys.push("note");
+    if (!fixedKeys(sale, keys) || !matches(sale.id, token) ||
         !matches(sale.label, /^(?:地下 *)?\d{1,3} *樓(?:之[\dA-Za-z]{1,8})?$/)) return false;
+    if (picked && matches(sale.date, /^\?\d{6,7}$/)) return true;
+    if (!matches(sale.date, /^\d{4}-\d{2}-\d{2}$/)) return false;
     const day = new Date(sale.date + "T00:00:00Z");
     return Number.isFinite(day.valueOf()) && day.toISOString().slice(0, 10) === sale.date;
+  }
+
+  // 承辦頁只接受完整的一組編號。單筆用門牌詢問，把唯一的成交寫在標的旁。
+  function staffAddress(c) {
+    if (!c.picked) return c.address;
+    if (!c.b) return [c.address, saleDate(c.a), c.a.label, c.a.id, c.a.note].filter(Boolean).join(" ");
+    const warnings = [c.a, c.b].map((sale, i) => {
+      const detail = [sale.date.startsWith("?") && saleDate(sale), sale.note].filter(Boolean).join(" ");
+      return detail && "第" + (i + 1) + "筆" + detail;
+    });
+    return [c.address, ...warnings].filter(Boolean).join(" ");
   }
 
   function read(hash) {
@@ -37,12 +53,22 @@
       const c = JSON.parse(params.get("map"));
       if (!c || c.v !== 1 || !kinds.has(c.kind)) return invalid;
       const keys = ["v", "kind", "doorId", "address", "district"];
-      if (c.kind !== "door") keys.push("a", "b");
-      if (!fixedKeys(c, keys) || !matches(c.doorId, doorKey) ||
+      const picked = Object.hasOwn(c, "picked");
+      if (picked) {
+        if (c.kind !== "door" || ![1, 2].includes(c.picked) || !validSale(c.a, true)) return invalid;
+        keys.push("picked", "a");
+        if (c.picked === 2) {
+          if (!validSale(c.b, true) || c.a.id === c.b.id) return invalid;
+          keys.push("b");
+        }
+      } else if (c.kind !== "door") keys.push("a", "b");
+      const community = picked && matches(c.doorId, /^c\d{1,7}$/);
+      if (!fixedKeys(c, keys) || (!community && !matches(c.doorId, doorKey)) ||
           !matches(c.district, /^[\u3400-\u9fff]{1,4}區$/) ||
           !matches(c.address, /^[\p{Script=Han}A-Za-z0-9０-９ 之－-]{2,80}$/u) ||
           !c.address.startsWith(c.district) || c.address.length <= c.district.length) return invalid;
       if (c.kind !== "door" && (!validSale(c.a) || !validSale(c.b) || c.a.id === c.b.id)) return invalid;
+      if (picked && !matches(staffAddress(c), /^[\p{Script=Han}]{1,4}區[\p{Script=Han}A-Za-z0-9０-９ 之－-]{1,78}$/u)) return invalid;
       return { state: "ready", context: c };
     } catch {
       return invalid;
@@ -52,19 +78,17 @@
   const byId = id => document.getElementById(id);
   let current = null;
   function summary(c) {
-    const rows = [c.address + "｜" + kinds.get(c.kind)];
-    if (c.kind !== "door") {
-      [c.a, c.b].forEach(sale => rows.push(sale.date + "　" + sale.label + "　" + sale.id));
+    const rows = [c.address + "｜" + (c.picked ? "自選成交 " + c.picked + " 筆" : kinds.get(c.kind))];
+    for (const sale of [c.a, c.b].filter(Boolean)) {
+      rows.push([saleDate(sale), sale.label, sale.id, sale.note].filter(Boolean).join("　"));
     }
     return rows.join("\n");
   }
 
   function attach(c) {
     const marker = new URLSearchParams({ kind: c.kind, door: c.doorId });
-    if (c.kind !== "door") {
-      marker.set("a", c.a.id);
-      marker.set("b", c.b.id);
-    }
+    if (c.a) marker.set("a", c.a.id);
+    if (c.b) marker.set("b", c.b.id);
     const key = marker.toString();
     const saved = history.state?.homegoMap;
     // 切換紀錄時，畫面還可能停在上一筆。只採用目的紀錄內相符的編號。
@@ -89,7 +113,8 @@
     byId("mapSummary").textContent = ready ? current.text : "";
     byId("sumMap").textContent = ready ? current.text : "";
     byId("mapInquiryId").textContent = ready ? "HG-ID " + current.rid : "";
-    byId("mapInquiryLabel").textContent = result.context?.kind === "door" ? "帶此門牌到 LINE 詢問" : "帶這兩筆成交到 LINE 詢問";
+    byId("mapInquiryLabel").textContent = result.context?.picked === 1 ? "帶這筆成交到 LINE 詢問" :
+      result.context?.a || !ready ? "帶這兩筆成交到 LINE 詢問" : "帶此門牌到 LINE 詢問";
     ["mapInquiryFeedback", "mapBookingFeedback"].forEach(id => {
       byId(id).textContent = "";
       byId(id + "Text").hidden = true;
@@ -99,13 +124,13 @@
 
   function staffLink(booking) {
     const c = current.context;
-    const params = new URLSearchParams({ staffConsult: current.rid, address: c.address, kind: c.kind });
-    if (c.kind !== "door") {
+    const params = new URLSearchParams({ staffConsult: current.rid, address: staffAddress(c), kind: c.kind });
+    if (c.b) {
       params.set("floors", [c.a.label, c.b.label].join(","));
       params.set("a", c.a.id);
       params.set("b", c.b.id);
-      params.set("aDate", c.a.date);
-      params.set("bDate", c.b.date);
+      if (!c.a.date.startsWith("?")) params.set("aDate", c.a.date);
+      if (!c.b.date.startsWith("?")) params.set("bDate", c.b.date);
     }
     if (booking) {
       if (serviceCodes.has(booking.service)) params.set("service", serviceCodes.get(booking.service));
@@ -154,5 +179,8 @@
   window.addEventListener("hashchange", refresh);
   window.addEventListener("pageshow", refresh);
   refresh();
-  window.homegoMapIntake = { enrich, openLine, copy };
+  window.homegoMapIntake = { enrich, openLine, copy,
+    get single() { return current?.context.picked === 1; },
+    get community() { return Boolean(current?.context.picked && /^c\d+$/.test(current.context.doorId)); }
+  };
 })();

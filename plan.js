@@ -72,7 +72,8 @@
     if (!selected) return false;
     const hasMap = !get("mapIntake").hidden;
     // 門牌使用地圖片段。片段無效時也不得把同網址的社區資料帶進申請。
-    const community = source === "tower" && !window.location.hash && !hasMap && get("mapInvalid").hidden;
+    const community = source === "tower" && (window.homegoMapIntake?.community ||
+      (!window.location.hash && !hasMap && get("mapInvalid").hidden));
     const property = community && place ? "想了解的房子：" + place : "";
     get("planPlaceHint").hidden = !community || !!place;
     get("planPlace").textContent = property;
@@ -105,7 +106,9 @@
       item.button.setAttribute("aria-expanded", String(!!selected));
     });
     get("planDetails").hidden = !selected;
-    get("planOffer").textContent = selected ? selected.offer + "。" : "";
+    const offer = key === "buyer" && window.homegoMapIntake?.single ?
+      "核對這筆公開成交和車位資料，照你想出的價錢，算自備款和交屋要準備多少現金" : selected?.offer;
+    get("planOffer").textContent = offer ? offer + "。" : "";
     get("planSellHint").hidden = !selected || source !== "sell";
     get("bookingBanner").classList.toggle("plan-compact", !!selected);
     get("mapIntake").classList.toggle("plan-compact", !!selected);

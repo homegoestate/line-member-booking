@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-ThqTA7En0Rv/bb/olxHHIin/AxNQZifOLasYt9ZppvY='; script-src-attr 'none'; style-src 'self' 'sha256-dHz5td42PKYXkOSNDJOe56d1D77x2oYpbcRBQXm5qcA='; connect-src 'self' https://nexus-line-bot.vercel.app; img-src 'self' data:; font-src 'self'; frame-src 'none'; worker-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-ThqTA7En0Rv/bb/olxHHIin/AxNQZifOLasYt9ZppvY='; script-src-attr 'none'; style-src 'self' 'sha256-NNiLWuCNrK3ebNdgQwl18nAhLRYlcGYciz27Y0lETgc='; connect-src 'self' https://nexus-line-bot.vercel.app; img-src 'self' data:; font-src 'self'; frame-src 'none'; worker-src 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>預約不動產付費諮詢｜選擇顧問與時段｜宏國地政｜易丞地政</title>
   <link rel="canonical" href="https://homegoestate.github.io/line-member-booking/">
@@ -165,6 +165,7 @@
       .primary{flex:1}
       .summary-row{grid-template-columns:90px 1fr}
     }
+    .plan-choices a.primary{display:flex;align-items:center;justify-content:center;text-decoration:none;padding:10px 6px;text-align:center}
     @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
   </style>
   <link rel="stylesheet" href="plan.css">
@@ -189,7 +190,7 @@
     <section class="map-intake" id="mapIntake" hidden aria-labelledby="mapHeading">
       <h1 id="mapHeading">您從台南房產地圖帶來的資料</h1>
       <p class="map-summary" id="mapSummary"></p>
-      <p class="plan-map-note">申請健檢會附上這份資料。只想詢問地圖資料，也可以直接傳到 LINE。</p>
+      <p class="plan-map-note">想詢問這份地圖資料，可以直接傳到 LINE。另開免費試算時，請自行填入數字。</p>
       <details><summary>查看詢問編號</summary><p class="map-summary" id="mapInquiryId"></p></details>
       <button class="primary" id="mapInquiryLabel" type="button">帶這兩筆成交到 LINE 詢問</button>
       <button class="plain-link" id="mapCopyInquiry" type="button">複製詢問文字</button>
@@ -201,76 +202,19 @@
     <section class="plan" id="planCheck" aria-labelledby="planTitle">
       <div class="plan-intro">
         <div>
-          <div class="plan-heading">
-            <h2 id="planTitle">決定前 30 分鐘健檢</h2>
-            <strong id="planPrice">2,000 元</strong>
-          </div>
-          <p id="planReply">定價 3,000 元，優惠到 1/10。<strong id="planDeadline">上班日當天回覆，下班後或假日順延至下一個上班日。</strong><span>週一至週五 08:30–17:30，放假日順延。</span></p>
+          <h2 id="planTitle">買賣房屋免費自助試算</h2>
+          <p id="planReply">不用預約或付款。選擇買方或賣方，另開分頁試算。</p>
+          <p class="plan-method">已預約健檢的客戶，仍依原約定辦理。</p>
         </div>
-        <div class="plan-choices" role="group" aria-label="選擇健檢內容">
-          <button type="button" id="planSeller" aria-controls="planDetails" aria-pressed="false" aria-expanded="false">我要賣</button>
-          <button type="button" id="planBuyer" aria-controls="planDetails" aria-pressed="false" aria-expanded="false">我要買</button>
+        <div class="plan-choices" role="group" aria-label="免費試算，另開分頁">
+          <a class="primary" href="https://homegoestate.github.io/check/?role=buy&amp;from=booking" target="_blank" rel="noopener noreferrer">買方試算 ↗</a>
+          <a class="primary" href="https://homegoestate.github.io/check/?role=sell&amp;from=booking" target="_blank" rel="noopener noreferrer">賣方試算 ↗</a>
         </div>
       </div>
-      <div id="planDetails" hidden>
-        <div class="plan-content">
-          <div class="plan-offer">
-            <h3>和專人談 30 分鐘，再拿到一頁摘要</h3>
-            <p id="planOffer" aria-live="polite"></p>
-            <p class="plan-method">用電話談，或到台南市北區的公司談，由你選。</p>
-              <p class="plan-review">事務所人員先整理，再由地政士檢查確認。</p>
-            <p id="planPlace" hidden></p>
-              <p id="planPlaceHint" hidden>請在 LINE 補充社區名稱和樓層。</p>
-          </div>
-          <div class="plan-request">
-            <div class="time-heading">
-              <strong>希望時段，還沒保留</strong>
-              <button id="planRetry" type="button" hidden>重新查詢</button>
-            </div>
-            <p id="planStatus" role="status"></p>
-            <div id="planSlots" role="region" tabindex="0" aria-label="希望時段，還沒保留。往下捲動可選其他時間" hidden></div>
-            <div id="planControls" hidden>
-              <span id="planScrollHint">↓ 往下滑看其他時間</span>
-              <button id="planFlex" type="button">都不行，請專人協調</button>
-            </div>
-            <div id="planManual">
-            <label for="planPeriod">偏好時段
-              <select id="planPeriod">
-                <option value="上午">上午</option>
-                <option value="下午">下午</option>
-                <option value="晚上">晚上</option>
-                <option value="時間彈性，請專人協調" selected>都不行，請專人協調</option>
-              </select>
-            </label>
-            <label for="planDay"><span>希望日期<span>（可不填）</span></span>
-              <input type="date" id="planDay" aria-describedby="planDayError" disabled>
-            </label>
-            <p id="planDayError" role="alert" hidden>請選今天起的上班日，或將日期留白。</p>
-            </div>
-            <p id="planChoice" aria-live="polite"></p>
-            <a id="planSubmit" referrerpolicy="no-referrer" aria-describedby="planSendNote">用 LINE 送出申請</a>
-            <p id="planSendNote">到 LINE 按「傳送」才會送出，目前不用付款。</p>
-            <p id="planSellHint" hidden>試算圖卡可以在 LINE 對話裡一起傳，專人就不用再問一次。</p>
-          </div>
-          <div class="next-steps" id="planAfter">
-            <strong>送出後怎麼安排？</strong>
-            <ol>
-              <li id="planFollow">專人回覆，和你確認內容與費用。</li>
-              <li><strong>你同意內容和費用後才付款。</strong>這時預約還沒成立。</li>
-              <li><strong>付款後，再由專人確認時間。</strong>這兩件事都完成，預約才成立。</li>
-            </ol>
-            <p id="planPrepare"></p>
-          </div>
-        </div>
-        <div id="planTerms">
-          <p>同仁先和你確認內容，你同意後才付款。付款並由專人確認時間後，預約才成立。</p>
-          <p>諮詢開始前取消，全額退費。這筆費用不折抵後續代辦費。</p>
-          <p>只依公開成交紀錄和你提供的數字整理計算，不做估價，也不保證實際成交價、稅額或貸款結果。</p>
-          <p>正式受任及收費主體，依委任文件確認。</p>
-        </div>
-      </div>
+      <!-- workdays.js also refreshes the previous date field on cached pages. -->
+      <div hidden aria-hidden="true"><input type="hidden" id="planDay"><span id="planDeadline"></span><span id="planFollow"></span></div>
     </section>
-    <h2 id="otherBookingTitle">要問其他事？從這裡選</h2>
+    <h2 id="otherBookingTitle">需要專人協助？申請付費專業諮詢</h2>
     <div class="flow" id="bookingFlow">
       <aside class="aside">
         <span class="aside-label">BOOKING PROCESS</span>
@@ -373,7 +317,7 @@
 <script src="map-intake.js"></script>
 <script src="holidays.js"></script>
 <script src="workdays.js"></script>
-<script defer src="plan.js"></script>
+<script defer src="plan.js?v=selfcheck-1"></script>
 <script>
 (function () {
   "use strict";
